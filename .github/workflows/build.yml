@@ -19,11 +19,11 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld make xorriso build-essential git
+          sudo apt-get install -y clang lld make xorriso build-essential git nasm mtools
 
       - name: Build Limine bootloader
         run: |
-          git clone --depth=1 --branch=v12.x-binary https://github.com/Limine-Bootloader/Limine.git limine
+          git clone --depth=1 --branch=v12.x https://github.com/Limine-Bootloader/Limine.git limine
           make -C limine
 
       - name: Build x86_64 OS image
