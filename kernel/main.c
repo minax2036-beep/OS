@@ -113,13 +113,22 @@ static void draw_boot_screen(struct limine_framebuffer *fb) {
     draw_text(fb, (fb->width - title_width) / 2, panel_y + 52,
               "MINA OS", white, (uint32_t)scale);
     draw_text(fb, panel_x + 42, panel_y + 145,
-              "X86_64 KERNEL READY", cyan, 2);
-    rect(fb, panel_x + 42, panel_y + 184, panel_w - 84, 2, muted);
-    rect(fb, panel_x + 42, panel_y + 184, (panel_w - 84) / 3, 2, cyan);
+              "KERNEL READY", cyan, 2);
+
+    uint64_t bar_x = panel_x + 42;
+    uint64_t bar_y = panel_y + 184;
+    uint64_t bar_w = panel_w - 84;
+    rect(fb, bar_x, bar_y, bar_w, 2, muted);
+    /* The current bootstrap checks have completed: show 100%, not a fake
+       permanently-partial loading animation. */
+    rect(fb, bar_x, bar_y, bar_w, 2, cyan);
 }
 
 void kmain(void) {
+    /* Stage 1: confirm that the bootloader supports our requested protocol. */
     if (!LIMINE_BASE_REVISION_SUPPORTED(base_revision)) halt_forever();
+
+    /* Stage 2: obtain and validate the framebuffer supplied by Limine. */
     if (framebuffer_request.response == NULL ||
         framebuffer_request.response->framebuffer_count == 0) halt_forever();
 
@@ -130,6 +139,9 @@ void kmain(void) {
         fb->memory_model != LIMINE_FRAMEBUFFER_RGB ||
         fb->bpp != 32 || fb->pitch < fb->width * 4) halt_forever();
 
+    /* Stage 3: framebuffer output is available; finish the bootstrap UI. */
     draw_boot_screen(fb);
+
+    /* This foundation kernel has no scheduler or desktop yet. */
     halt_forever();
 }
