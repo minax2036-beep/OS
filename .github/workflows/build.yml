@@ -23,20 +23,19 @@ jobs:
 
       - name: Download Limine binary release
         run: |
-          mkdir -p limine
           curl -fL --retry 3 \
             https://github.com/Limine-Bootloader/Limine/releases/download/v12.9.6/limine-binary.tar.gz \
             -o /tmp/limine-binary.tar.gz
-          tar -xzf /tmp/limine-binary.tar.gz -C limine
-          make -C limine
-          test -x limine/limine
-          test -f limine/limine-bios.sys
-          test -f limine/limine-bios-cd.bin
-          test -f limine/limine-uefi-cd.bin
-          test -f limine/BOOTX64.EFI
+          tar -xzf /tmp/limine-binary.tar.gz
+          make -C limine-binary
+          test -x limine-binary/limine
+          test -f limine-binary/limine-bios.sys
+          test -f limine-binary/limine-bios-cd.bin
+          test -f limine-binary/limine-uefi-cd.bin
+          test -f limine-binary/BOOTX64.EFI
 
       - name: Build x86_64 OS image
-        run: make iso LIMINE_DIR=limine
+        run: make iso LIMINE_DIR=limine-binary
 
       - name: Upload bootable ISO
         uses: actions/upload-artifact@v4
