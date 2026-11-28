@@ -6,37 +6,42 @@ x86_64 向けにゼロから開発する独立したオペレーティングシ�
 - 64-bit x86_64 専用
 - 独自カーネル（C / freestanding）
 - UART・シリアルコンソールは実装しない
-- 画面出力はフレームバッファを使用
-- 起動には Limine bootloader を使用し、OS本体は独自実装する
+- 画面出力は Limine framebuffer を使用
+- 起動には Limine bootloader を使用し、OS本体はこのリポジトリで実装
 - GitHub Actions で ISO を自動ビルド
 
-Limine は起動時にカーネルをロードする役割だけを担当する。カーネルやOS機能はこのリポジトリで実装する。
-
 ## 現在の開発段階
-**Stage 0 — x86_64 boot foundation**
-- [x] x86_64 freestanding カーネルの土台
-- [x] Limine framebuffer request
-- [x] UART / serial 出力なし
-- [x] 起動画面の初期描画
+**Stage 1 — graphical shell prototype**
+
+- [x] x86_64 freestanding カーネル
+- [x] Limine framebuffer の取得と検証
+- [x] MinaOS ロック画面
+- [x] PS/2 キーボードのポーリング入力
+- [x] デスクトップとタスクバー
+- [x] スタートメニュー
+- [x] 設定画面のUIプロトタイプ
+- [x] ファイルエクスプローラーのUIプロトタイプ
+- [x] キー入力できる簡易メモ帳
 - [x] GitHub Actions による ISO ビルド
-- [ ] QEMU での起動確認
+- [ ] マウス入力
+- [ ] 割り込み・タイマー・正確な時計
 - [ ] メモリ管理
-- [ ] 割り込み・タイマー
-- [ ] キーボード入力
-- [ ] GUI 基盤
 - [ ] ストレージ・ファイルシステム
+- [ ] ウィンドウのドラッグ・リサイズ
+- [ ] アプリの永続保存
+
+## 操作方法（現段階）
+- ロック画面：Enter でデスクトップへ
+- デスクトップ：Enter でスタートメニューを開閉
+- F1：設定
+- F2：ファイルエクスプローラー（現状はUIプロトタイプ）
+- F3：メモ帳
+- メモ帳：文字入力、Backspace で削除
+- Esc：アプリ／メニューを閉じる
+
+キーボード入力は現時点でレガシーPS/2コントローラーをポーリングしている。USB HID、マウス、割り込み駆動入力は未実装。メモ帳の内容はRAM上のみで、再起動すると消える。
 
 ## ビルド
 GitHub Actions の **Build OS** workflow を実行すると、起動用 ISO が artifact として生成される。
 
 ローカルビルドには Clang/LLVM、GNU Make、Limine binary、xorriso が必要。
-
-```sh
-git clone https://github.com/minax2036-beep/OS.git
-cd OS
-git clone --depth=1 --branch=v12.x-binary https://github.com/Limine-Bootloader/Limine.git limine
-make iso
-```
-
-## ライセンス
-OS 本体のライセンスは今後明記する。Limine は upstream のライセンスに従う。
