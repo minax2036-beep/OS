@@ -19,12 +19,21 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld make xorriso build-essential git nasm mtools
+          sudo apt-get install -y clang lld make xorriso build-essential curl
 
-      - name: Build Limine bootloader
+      - name: Download Limine binary release
         run: |
-          git clone --depth=1 --branch=v12.x https://github.com/Limine-Bootloader/Limine.git limine
+          mkdir -p limine
+          curl -fL --retry 3 \
+            https://github.com/Limine-Bootloader/Limine/releases/download/v12.9.6/limine-binary.tar.gz \
+            -o /tmp/limine-binary.tar.gz
+          tar -xzf /tmp/limine-binary.tar.gz -C limine
           make -C limine
+          test -x limine/limine
+          test -f limine/limine-bios.sys
+          test -f limine/limine-bios-cd.bin
+          test -f limine/limine-uefi-cd.bin
+          test -f limine/BOOTX64.EFI
 
       - name: Build x86_64 OS image
         run: make iso LIMINE_DIR=limine
