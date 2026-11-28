@@ -1,0 +1,5 @@
+/build/
+/limine/
+*.iso
+*.elf
+*.o

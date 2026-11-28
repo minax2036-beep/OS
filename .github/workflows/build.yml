@@ -1,0 +1,46 @@
+name: Build OS
+
+on:
+  push:
+    branches: [main, "dev/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld make xorriso build-essential curl
+
+      - name: Download Limine binary release
+        run: |
+          curl -fL --retry 3 \
+            https://github.com/Limine-Bootloader/Limine/releases/download/v12.9.6/limine-binary.tar.gz \
+            -o /tmp/limine-binary.tar.gz
+          tar -xzf /tmp/limine-binary.tar.gz
+          make -C limine-binary
+          test -x limine-binary/limine
+          test -f limine-binary/limine-bios.sys
+          test -f limine-binary/limine-bios-cd.bin
+          test -f limine-binary/limine-uefi-cd.bin
+          test -f limine-binary/BOOTX64.EFI
+
+      - name: Build x86_64 OS image
+        run: make iso LIMINE_DIR=limine-binary
+
+      - name: Upload bootable ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: MinaOS-x86_64-ISO
+          path: build/MinaOS.iso
+          if-no-files-found: error
+          retention-days: 14
